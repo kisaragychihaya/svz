@@ -95,6 +95,7 @@ jobs:
             "-B", "build",
             "-G", "Ninja",
             "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
             "-DSVZ_ORT_RUNTIME=${{ matrix.ort_runtime }}"
           )
           if ("${{ matrix.ep }}" -eq "dml") {
