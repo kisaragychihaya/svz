@@ -24,6 +24,8 @@
 #include <windows.h>
 #include <psapi.h>
 #else
+#include <pthread.h>
+#include <sys/resource.h>
 #include <unistd.h>
 #endif
 
@@ -101,6 +103,11 @@ static int feeder_thread_func(void* p) {
 
 #ifdef _WIN32
 static DWORD WINAPI feeder_win(void* p) { return (DWORD)feeder_thread_func(p); }
+#else
+static void* feeder_posix(void* p) {
+    feeder_thread_func(p);
+    return NULL;
+}
 #endif
 
 int main(int argc, char** argv) {
@@ -182,8 +189,11 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     HANDLE th = CreateThread(NULL, 0, feeder_win, &fa, 0, NULL);
 #else
-    pthread_t th;  /* fallback unused on Windows builds */
-    (void)th;
+    pthread_t th;
+    if (pthread_create(&th, NULL, feeder_posix, &fa) != 0) {
+        fprintf(stderr, "failed to create feeder thread\n");
+        return 1;
+    }
 #endif
 
     /* Pop loop: buffer to RAM in single-pass mode, or stream-check in soak mode. */
@@ -236,6 +246,17 @@ int main(int argc, char** argv) {
                         (unsigned long long)sm.processed_blocks,
                         (double)out_len / sc.output_sample_rate, now_sec() - t0,
                         sm.avg_rtf, ws_mb, peak_mb, bad_samples, clip_samples, max_abs);
+#elif defined(__linux__)
+                struct rusage ru;
+                double peak_mb = 0.0;
+                if (getrusage(RUSAGE_SELF, &ru) == 0) {
+                    peak_mb = (double)ru.ru_maxrss / 1024.0;
+                }
+                fprintf(stderr, "[soak] blocks=%llu audio=%.1fs wall=%.1fs avg_rtf=%.3f "
+                                "peak=%.1fMB bad=%zu clip=%zu max=%.3f\n",
+                        (unsigned long long)sm.processed_blocks,
+                        (double)out_len / sc.output_sample_rate, now_sec() - t0,
+                        sm.avg_rtf, peak_mb, bad_samples, clip_samples, max_abs);
 #endif
                 next_log_blocks += 200;
             }
@@ -257,6 +278,8 @@ int main(int argc, char** argv) {
 #ifdef _WIN32
     WaitForSingleObject(th, INFINITE);
     CloseHandle(th);
+#else
+    pthread_join(th, NULL);
 #endif
 
     svz_stream_metrics_t m;
@@ -293,6 +316,11 @@ int main(int argc, char** argv) {
     PROCESS_MEMORY_COUNTERS mem;
     if (GetProcessMemoryInfo(GetCurrentProcess(), &mem, sizeof(mem))) {
         printf("peak_working_set=%.1f MB\n", (double)mem.PeakWorkingSetSize / (1024.0 * 1024.0));
+    }
+#elif defined(__linux__)
+    struct rusage ru;
+    if (getrusage(RUSAGE_SELF, &ru) == 0) {
+        printf("peak_working_set=%.1f MB\n", (double)ru.ru_maxrss / 1024.0);
     }
 #endif
 

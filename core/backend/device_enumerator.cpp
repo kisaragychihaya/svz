@@ -1,10 +1,13 @@
 #include "device_enumerator.hpp"
 
+#include <cstring>
+
 #ifdef _WIN32
 #include <dxgi.h>
 #include <wrl/client.h>
-#include <cstring>
 #include <string>
+#elif defined(__linux__)
+#include <dlfcn.h>
 #endif
 
 namespace svz {
@@ -65,6 +68,54 @@ std::vector<svz_device_info_t> enumerate_devices() {
         if (!seen) deduped.push_back(d);
     }
     out = std::move(deduped);
+#elif defined(__linux__)
+    // Dynamically probe the NVIDIA CUDA driver API so CPU-only Linux builds do
+    // not gain a link-time dependency on libcuda.so.1. Never dlclose libcuda.
+    static void* cuda_lib = []() -> void* {
+        void* h = dlopen("libcuda.so.1", RTLD_NOLOAD | RTLD_LAZY);
+        return h ? h : dlopen("libcuda.so.1", RTLD_LAZY | RTLD_LOCAL);
+    }();
+    if (cuda_lib) {
+        using CuInitFn        = int (*)(unsigned int flags);
+        using CuGetCountFn    = int (*)(int* count);
+        using CuDeviceGetFn   = int (*)(int* device, int ordinal);
+        using CuDeviceNameFn  = int (*)(char* name, int len, int dev);
+        using CuTotalMemFn    = int (*)(size_t* bytes, int dev);
+
+        auto p_cuInit        = reinterpret_cast<CuInitFn>(dlsym(cuda_lib, "cuInit"));
+        auto p_cuGetCount    = reinterpret_cast<CuGetCountFn>(dlsym(cuda_lib, "cuDeviceGetCount"));
+        auto p_cuDeviceGet   = reinterpret_cast<CuDeviceGetFn>(dlsym(cuda_lib, "cuDeviceGet"));
+        auto p_cuDeviceName  = reinterpret_cast<CuDeviceNameFn>(dlsym(cuda_lib, "cuDeviceGetName"));
+        auto p_cuTotalMem    = reinterpret_cast<CuTotalMemFn>(dlsym(cuda_lib, "cuDeviceTotalMem_v2"));
+        if (!p_cuTotalMem) {
+            p_cuTotalMem = reinterpret_cast<CuTotalMemFn>(dlsym(cuda_lib, "cuDeviceTotalMem"));
+        }
+
+        if (p_cuInit && p_cuGetCount && p_cuDeviceGet && p_cuDeviceName &&
+            p_cuInit(0) == 0) {
+            int count = 0;
+            if (p_cuGetCount(&count) == 0 && count > 0) {
+                for (int i = 0; i < count; ++i) {
+                    int dev = 0;
+                    if (p_cuDeviceGet(&dev, i) != 0) continue;
+                    svz_device_info_t info{};
+                    info.struct_size         = sizeof(info);
+                    info.device_id           = i;
+                    info.vendor_id           = 0x10DE;  // NVIDIA
+                    info.recommended_backend = SVZ_BACKEND_CUDA;
+                    info.is_integrated       = 0;
+                    p_cuDeviceName(info.name, sizeof(info.name) - 1, dev);
+                    if (p_cuTotalMem) {
+                        size_t bytes = 0;
+                        if (p_cuTotalMem(&bytes, dev) == 0) {
+                            info.dedicated_vram_bytes = static_cast<uint64_t>(bytes);
+                        }
+                    }
+                    out.push_back(info);
+                }
+            }
+        }
+    }
 #endif
     return out;
 }

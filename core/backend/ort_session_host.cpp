@@ -1,7 +1,15 @@
 #include "ort_session_host.hpp"
 
+#ifdef _WIN32
 #include <windows.h>
+#else
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+#include <dlfcn.h>
+#endif
 
+#include <cstdlib>
 #include <stdexcept>
 
 #include "utils/logger.hpp"
@@ -49,6 +57,7 @@ struct CudaProviderOptionsMirror {
     int    reserved[16];
 };
 
+#ifdef _WIN32
 HMODULE g_ort_module = nullptr;
 
 HMODULE ort_module() {
@@ -58,11 +67,46 @@ HMODULE ort_module() {
     return g_ort_module;
 }
 
-bool find_cuda_legacy_entry(AppendCudaLegacyFn* out) {
+void* ort_symbol(const char* name) {
     HMODULE m = ort_module();
-    if (!m) return false;
+    return m ? reinterpret_cast<void*>(GetProcAddress(m, name)) : nullptr;
+}
+#else
+void* g_ort_module = nullptr;
+
+void* ort_module() {
+    if (!g_ort_module) {
+        Dl_info info{};
+        if (dladdr(reinterpret_cast<const void*>(&OrtGetApiBase), &info) && info.dli_fname) {
+            g_ort_module = dlopen(info.dli_fname, RTLD_NOLOAD | RTLD_LAZY);
+            if (!g_ort_module) {
+                g_ort_module = dlopen(info.dli_fname, RTLD_LAZY);
+            }
+        }
+        if (!g_ort_module) {
+            const char* names[] = {"libonnxruntime.so.1", "libonnxruntime.so"};
+            for (const char* n : names) {
+                g_ort_module = dlopen(n, RTLD_NOLOAD | RTLD_LAZY);
+                if (g_ort_module) break;
+            }
+            for (const char* n : names) {
+                if (g_ort_module) break;
+                g_ort_module = dlopen(n, RTLD_LAZY);
+            }
+        }
+    }
+    return g_ort_module;
+}
+
+void* ort_symbol(const char* name) {
+    void* m = ort_module();
+    return m ? dlsym(m, name) : nullptr;
+}
+#endif
+
+bool find_cuda_legacy_entry(AppendCudaLegacyFn* out) {
     auto fn = reinterpret_cast<AppendCudaLegacyFn>(
-        GetProcAddress(m, "OrtSessionOptionsAppendExecutionProvider_CUDA"));
+        ort_symbol("OrtSessionOptionsAppendExecutionProvider_CUDA"));
     if (!fn) return false;
     *out = fn;
     return true;
@@ -98,11 +142,17 @@ svz_backend_t OrtSessionHost::init(const EngineConfig& cfg) {
         case SVZ_BACKEND_AUTO:
         case SVZ_BACKEND_CUDA:
             chain[n++] = SVZ_BACKEND_CUDA;
+#ifdef _WIN32
             chain[n++] = SVZ_BACKEND_DIRECTML;
+#endif
             chain[n++] = SVZ_BACKEND_CPU;
             break;
         case SVZ_BACKEND_DIRECTML:
+#ifdef _WIN32
             chain[n++] = SVZ_BACKEND_DIRECTML;
+#else
+            SVZ_LOG_WARN("DirectML backend is Windows-only; falling back to CPU");
+#endif
             chain[n++] = SVZ_BACKEND_CPU;
             break;
         case SVZ_BACKEND_OPENVINO:
@@ -166,10 +216,9 @@ svz_backend_t OrtSessionHost::init(const EngineConfig& cfg) {
 }
 
 bool OrtSessionHost::try_append_dml(Ort::SessionOptions& opts, int device_id) const {
-    HMODULE mod = ort_module();
-    if (!mod) return false;
+#ifdef _WIN32
     auto fn = reinterpret_cast<AppendDmlFn>(
-        GetProcAddress(mod, "OrtSessionOptionsAppendExecutionProvider_DML"));
+        ort_symbol("OrtSessionOptionsAppendExecutionProvider_DML"));
     if (!fn) return false;
     OrtStatus* st = fn(opts, device_id);
     if (st) {
@@ -178,6 +227,11 @@ bool OrtSessionHost::try_append_dml(Ort::SessionOptions& opts, int device_id) co
         return false;
     }
     return true;
+#else
+    (void)opts;
+    (void)device_id;
+    return false;
+#endif
 }
 
 bool OrtSessionHost::try_append_cuda(Ort::SessionOptions& opts, int device_id) const {
@@ -209,10 +263,8 @@ bool OrtSessionHost::try_append_cuda(Ort::SessionOptions& opts, int device_id) c
 }
 
 bool OrtSessionHost::try_append_openvino(Ort::SessionOptions& opts, const char* device_type) const {
-    HMODULE mod = ort_module();
-    if (!mod) return false;
     auto fn = reinterpret_cast<AppendOpenVinoFn>(
-        GetProcAddress(mod, "OrtSessionOptionsAppendExecutionProvider_OpenVINO"));
+        ort_symbol("OrtSessionOptionsAppendExecutionProvider_OpenVINO"));
     if (fn) {
         OrtStatus* st = fn(opts, device_type);
         if (st) {
@@ -224,7 +276,7 @@ bool OrtSessionHost::try_append_openvino(Ort::SessionOptions& opts, const char* 
     }
     // Newer Intel builds only export the key/value form.
     auto fn2 = reinterpret_cast<AppendOpenVinoV2Fn>(
-        GetProcAddress(mod, "OrtSessionOptionsAppendExecutionProvider_OpenVINO_V2"));
+        ort_symbol("OrtSessionOptionsAppendExecutionProvider_OpenVINO_V2"));
     if (!fn2) return false;
     const char* keys[] = {"device_type"};
     const char* vals[] = {device_type};
