@@ -84,22 +84,85 @@ OrtSessionHost::OrtSessionHost() {
 
 OrtSessionHost::~OrtSessionHost() = default;
 
-svz_backend_t OrtSessionHost::resolve_auto() const {
-    // Preference per svz_api.h: CUDA -> DirectML/CoreML -> CPU. Availability is
-    // probed by EP entry-point export (the copied onnxruntime.dll decides).
-    AppendCudaLegacyFn cuda_legacy = nullptr;
-    if (find_cuda_legacy_entry(&cuda_legacy)) {
-        return SVZ_BACKEND_CUDA;
+svz_backend_t OrtSessionHost::init(const EngineConfig& cfg) {
+    num_cpu_threads_ = cfg.num_cpu_threads;
+
+    // Preference chain per svz_api.h (AUTO: CUDA -> DirectML -> CPU), with the
+    // requested backend first. Symbol presence alone does not imply usability
+    // (the DirectML build also exports the CUDA entry point, but its provider
+    // DLL is absent), so each candidate gets a real probe append and we descend
+    // the chain on failure.
+    svz_backend_t chain[3];
+    int n = 0;
+    switch (cfg.backend) {
+        case SVZ_BACKEND_AUTO:
+        case SVZ_BACKEND_CUDA:
+            chain[n++] = SVZ_BACKEND_CUDA;
+            chain[n++] = SVZ_BACKEND_DIRECTML;
+            chain[n++] = SVZ_BACKEND_CPU;
+            break;
+        case SVZ_BACKEND_DIRECTML:
+            chain[n++] = SVZ_BACKEND_DIRECTML;
+            chain[n++] = SVZ_BACKEND_CPU;
+            break;
+        case SVZ_BACKEND_OPENVINO:
+            chain[n++] = SVZ_BACKEND_OPENVINO;
+            chain[n++] = SVZ_BACKEND_CPU;
+            break;
+        default:
+            chain[n++] = SVZ_BACKEND_CPU;
+            break;
     }
-    AppendCudaFn cuda_table = nullptr;
-    if (cuda_table_entry(&cuda_table)) {
-        return SVZ_BACKEND_CUDA;
+
+    for (int i = 0; i < n; ++i) {
+        svz_backend_t b = chain[i];
+        bool ok = false;
+        if (b == SVZ_BACKEND_CUDA) {
+            int dev = cfg.device_id < 0 ? 0 : cfg.device_id;
+            Ort::SessionOptions probe;
+            if (try_append_cuda(probe, dev)) {
+                active_backend_   = SVZ_BACKEND_CUDA;
+                active_device_id_ = dev;
+                return active_backend_;
+            }
+        } else if (b == SVZ_BACKEND_DIRECTML) {
+            int dev = cfg.device_id < 0 ? 0 : cfg.device_id;
+            Ort::SessionOptions probe;
+            probe.SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
+            probe.DisableMemPattern();
+            if (try_append_dml(probe, dev)) {
+                active_backend_   = SVZ_BACKEND_DIRECTML;
+                active_device_id_ = dev;
+                return active_backend_;
+            }
+        } else if (b == SVZ_BACKEND_OPENVINO) {
+            // Default device is "CPU": it compiles every subgraph in the model
+            // set. The Intel GPU plugin rejected part of the speaker-encoder
+            // graph on Arc iGPU (build 1.24.1 / OV 2025.4), and a compile
+            // failure aborts engine creation, so GPU/NPU are opt-in via the
+            // SVZ_OPENVINO_DEVICE env var (e.g. "GPU", "NPU", "MULTI:GPU,CPU").
+            const char* env_dev = getenv("SVZ_OPENVINO_DEVICE");
+            const char* dev = (env_dev && *env_dev) ? env_dev : "CPU";
+            Ort::SessionOptions probe;
+            if (try_append_openvino(probe, dev)) {
+                active_backend_   = SVZ_BACKEND_OPENVINO;
+                active_device_id_ = 0;
+                openvino_device_  = dev;
+                return active_backend_;
+            }
+        } else {  // SVZ_BACKEND_CPU
+            active_backend_   = SVZ_BACKEND_CPU;
+            active_device_id_ = 0;
+            return active_backend_;
+        }
+        if (i == 0 && cfg.backend != SVZ_BACKEND_AUTO && b != SVZ_BACKEND_CPU) {
+            SVZ_LOG_WARN("requested backend %d unavailable, falling back", (int)b);
+        }
     }
-    HMODULE mod = ort_module();
-    if (mod && GetProcAddress(mod, "OrtSessionOptionsAppendExecutionProvider_DML")) {
-        return SVZ_BACKEND_DIRECTML;
-    }
-    return SVZ_BACKEND_CPU;
+
+    active_backend_   = SVZ_BACKEND_CPU;
+    active_device_id_ = 0;
+    return active_backend_;
 }
 
 bool OrtSessionHost::try_append_dml(Ort::SessionOptions& opts, int device_id) const {
@@ -176,59 +239,6 @@ bool OrtSessionHost::try_append_openvino(Ort::SessionOptions& opts, const char* 
 
 void OrtSessionHost::append_cpu(Ort::SessionOptions&) const {
     // CPU is the default execution provider; nothing to append.
-}
-
-svz_backend_t OrtSessionHost::init(const EngineConfig& cfg) {
-    num_cpu_threads_ = cfg.num_cpu_threads;
-
-    svz_backend_t want = cfg.backend;
-    if (want == SVZ_BACKEND_AUTO) {
-        want = resolve_auto();
-    }
-
-    if (want == SVZ_BACKEND_CUDA) {
-        int dev = cfg.device_id < 0 ? 0 : cfg.device_id;
-        Ort::SessionOptions probe;
-        if (try_append_cuda(probe, dev)) {
-            active_backend_   = SVZ_BACKEND_CUDA;
-            active_device_id_ = dev;
-            return active_backend_;
-        }
-        SVZ_LOG_WARN("CUDA unavailable, falling back to CPU");
-    } else if (want == SVZ_BACKEND_OPENVINO) {
-        Ort::SessionOptions probe;
-        // Default device is "CPU": it compiles every subgraph in the model set.
-        // The Intel GPU plugin rejected part of the speaker-encoder graph on
-        // Arc iGPU (build 1.24.1 / OV 2025.4), and a compile failure aborts
-        // engine creation, so GPU/NPU are opt-in via SVZ_OPENVINO_DEVICE
-        // (e.g. "GPU", "GPU.0", "NPU", "MULTI:GPU,CPU").
-        const char* env_dev = getenv("SVZ_OPENVINO_DEVICE");
-        const char* dev = (env_dev && *env_dev) ? env_dev : "CPU";
-        if (try_append_openvino(probe, dev)) {
-            active_backend_   = SVZ_BACKEND_OPENVINO;
-            active_device_id_ = 0;
-            openvino_device_  = dev;
-            return active_backend_;
-        }
-        SVZ_LOG_WARN("OpenVINO unavailable, falling back to CPU");
-    } else if (want == SVZ_BACKEND_DIRECTML) {
-        int dev = cfg.device_id < 0 ? 0 : cfg.device_id;
-        Ort::SessionOptions probe;
-        probe.SetExecutionMode(ExecutionMode::ORT_SEQUENTIAL);
-        probe.DisableMemPattern();
-        if (try_append_dml(probe, dev)) {
-            active_backend_   = SVZ_BACKEND_DIRECTML;
-            active_device_id_ = dev;
-            return active_backend_;
-        }
-        SVZ_LOG_WARN("DML unavailable, falling back to CPU");
-    } else if (want != SVZ_BACKEND_CPU) {
-        SVZ_LOG_WARN("Backend %d not built into this binary, falling back to CPU", (int)want);
-    }
-
-    active_backend_   = SVZ_BACKEND_CPU;
-    active_device_id_ = 0;
-    return active_backend_;
 }
 
 std::shared_ptr<Ort::Session> OrtSessionHost::create_session(const std::string& onnx_path) const {

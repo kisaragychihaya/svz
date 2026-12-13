@@ -19,6 +19,10 @@ struct NamedTensor {
     std::vector<float>       data;
     std::vector<int64_t>     data_i64;
     bool                     is_int64 = false;
+
+    NamedTensor() = default;
+    NamedTensor(std::string n, std::vector<int64_t> s, std::vector<float> d)
+        : name(std::move(n)), shape(std::move(s)), data(std::move(d)) {}
 };
 
 // Runs a session binding NamedTensors by input name (order-insensitive).

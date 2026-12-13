@@ -13,6 +13,7 @@
 #include "dsp/resampler.hpp"
 #include "pipeline/engine_internal.hpp"
 #include "pipeline/offline_pipeline.hpp"
+#include "pipeline/realtime_pipeline.hpp"
 #include "pipeline/speaker_cache.hpp"
 #include "svz_api.h"
 #include "utils/logger.hpp"
@@ -27,8 +28,7 @@ struct svz_speaker_s {
     SpeakerData data;
 };
 struct svz_stream_s {
-    // Realtime streaming pipeline lands in milestone M3.
-    int unused;
+    std::unique_ptr<RealtimePipeline> impl;
 };
 struct svz_cancel_token_s {
     CancelToken token;
@@ -256,7 +256,7 @@ extern "C" void svz_stream_default_config(svz_stream_config_t* out_cfg) {
     out_cfg->output_sample_rate = 48000;
     out_cfg->block_ms           = 120;
     out_cfg->lookahead_ms       = 60;
-    out_cfg->sola_search_ms     = 15;
+    out_cfg->sola_search_ms     = 20;
 }
 
 extern "C" void svz_vc_default_params(svz_vc_params_t* out_params) {
@@ -271,20 +271,116 @@ extern "C" void svz_vc_default_params(svz_vc_params_t* out_params) {
     out_params->bypass                 = 0;
 }
 
-extern "C" svz_status_t svz_stream_create(svz_engine_t, svz_speaker_t,
-                                          const svz_stream_config_t*, const svz_vc_params_t*,
-                                          svz_stream_t*) {
-    svz::set_last_error("realtime streaming pipeline is not available yet (milestone M3)");
-    return SVZ_ERR_RUNTIME;
+namespace {
+StreamParams to_stream_params(const svz_vc_params_t& p) {
+    StreamParams sp;
+    sp.diffusion_steps      = p.diffusion_steps;
+    sp.cfg_rate             = p.cfg_rate;
+    sp.silence_threshold_db = p.silence_threshold_db;
+    sp.bypass               = p.bypass;
+    if (p.pitch_shift_semitones != 0.0f) {
+        SVZ_LOG_WARN("pitch_shift_semitones is not supported by realtime_v1 (rmvpe=null); ignored");
+    }
+    if (p.dry_wet_mix != 1.0f) {
+        static std::atomic<bool> warned{false};
+        if (!warned.exchange(true)) {
+            SVZ_LOG_WARN("dry_wet_mix != 1.0 not implemented yet in streaming; ignored");
+        }
+    }
+    return sp;
+}
+}  // namespace
+
+extern "C" svz_status_t svz_stream_create(svz_engine_t engine, svz_speaker_t speaker,
+                                          const svz_stream_config_t* cfg,
+                                          const svz_vc_params_t* params,
+                                          svz_stream_t* out_stream) {
+    return guard([&]() -> svz_status_t {
+        if (!cfg || !out_stream) return SVZ_ERR_INVALID_ARG;
+        *out_stream = nullptr;
+        auto* e = raw_engine(engine);
+        auto* s = raw_speaker(speaker);
+
+        svz_vc_params_t vp;
+        svz_vc_default_params(&vp);
+        if (params) {
+            if (params->struct_size > sizeof(vp)) return SVZ_ERR_VERSION_MISMATCH;
+            std::memcpy(&vp, params, std::min((size_t)params->struct_size, sizeof(vp)));
+        }
+
+        auto spk = std::make_shared<const SpeakerData>(*s);  // copy: handle may die
+        auto* h    = new svz_stream_s();
+        h->impl    = std::make_unique<RealtimePipeline>(*e, std::move(spk), *cfg,
+                                                        to_stream_params(vp));
+        *out_stream = h;
+        return SVZ_OK;
+    });
 }
 
-extern "C" svz_status_t svz_stream_set_speaker(svz_stream_t, svz_speaker_t) { return SVZ_ERR_RUNTIME; }
-extern "C" svz_status_t svz_stream_update_params(svz_stream_t, const svz_vc_params_t*) { return SVZ_ERR_RUNTIME; }
-extern "C" svz_status_t svz_stream_push_pcm(svz_stream_t, const float*, size_t) { return SVZ_ERR_RUNTIME; }
-extern "C" size_t svz_stream_available_samples(svz_stream_t) { return 0; }
-extern "C" svz_status_t svz_stream_pop_pcm(svz_stream_t, float*, size_t, size_t*) { return SVZ_ERR_RUNTIME; }
-extern "C" svz_status_t svz_stream_reset(svz_stream_t) { return SVZ_ERR_RUNTIME; }
-extern "C" svz_status_t svz_stream_get_metrics(svz_stream_t, svz_stream_metrics_t*) { return SVZ_ERR_RUNTIME; }
+extern "C" svz_status_t svz_stream_set_speaker(svz_stream_t stream, svz_speaker_t speaker) {
+    return guard([&]() -> svz_status_t {
+        if (!stream || !stream->impl || !speaker) return SVZ_ERR_INVALID_ARG;
+        stream->impl->set_speaker(std::make_shared<const SpeakerData>(speaker->data));
+        return SVZ_OK;
+    });
+}
+
+extern "C" svz_status_t svz_stream_update_params(svz_stream_t stream,
+                                                 const svz_vc_params_t* params) {
+    return guard([&]() -> svz_status_t {
+        if (!stream || !stream->impl || !params) return SVZ_ERR_INVALID_ARG;
+        if (params->struct_size > sizeof(svz_vc_params_t)) return SVZ_ERR_VERSION_MISMATCH;
+        svz_vc_params_t vp;
+        std::memcpy(&vp, params, std::min((size_t)params->struct_size, sizeof(vp)));
+        stream->impl->update_params(to_stream_params(vp));
+        return SVZ_OK;
+    });
+}
+
+extern "C" svz_status_t svz_stream_push_pcm(svz_stream_t stream, const float* pcm,
+                                            size_t num_samples) {
+    return guard([&]() -> svz_status_t {
+        if (!stream || !stream->impl) return SVZ_ERR_INVALID_ARG;
+        return stream->impl->push(pcm, num_samples);
+    });
+}
+
+extern "C" size_t svz_stream_available_samples(svz_stream_t stream) {
+    if (!stream || !stream->impl) return 0;
+    return stream->impl->available();
+}
+
+extern "C" svz_status_t svz_stream_pop_pcm(svz_stream_t stream, float* out_pcm,
+                                           size_t max_samples, size_t* out_read) {
+    return guard([&]() -> svz_status_t {
+        if (!stream || !stream->impl) return SVZ_ERR_INVALID_ARG;
+        return stream->impl->pop(out_pcm, max_samples, out_read);
+    });
+}
+
+extern "C" svz_status_t svz_stream_reset(svz_stream_t stream) {
+    return guard([&]() -> svz_status_t {
+        if (!stream || !stream->impl) return SVZ_ERR_INVALID_ARG;
+        stream->impl->reset();
+        return SVZ_OK;
+    });
+}
+
+extern "C" svz_status_t svz_stream_get_metrics(svz_stream_t stream,
+                                               svz_stream_metrics_t* out_metrics) {
+    return guard([&]() -> svz_status_t {
+        if (!stream || !stream->impl || !out_metrics) return SVZ_ERR_INVALID_ARG;
+        StreamMetrics m  = stream->impl->metrics();
+        out_metrics->struct_size        = sizeof(*out_metrics);
+        out_metrics->last_infer_ms      = m.last_infer_ms;
+        out_metrics->avg_rtf            = m.avg_rtf;
+        out_metrics->algo_latency_ms    = m.algo_latency_ms;
+        out_metrics->processed_blocks   = m.processed_blocks;
+        out_metrics->underrun_count     = m.underrun_count;
+        return SVZ_OK;
+    });
+}
+
 extern "C" void svz_stream_destroy(svz_stream_t s) { delete s; }
 
 // ---------------------------------------------------------------------------

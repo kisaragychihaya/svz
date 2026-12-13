@@ -150,6 +150,19 @@ add_custom_command(TARGET cli_offline_demo POST_BUILD
           -DDIR_DST=$<TARGET_FILE_DIR:cli_offline_demo>
           -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_dlls_dir.cmake)
 
+# M3 realtime streaming simulation (GUI audio-callback analogue).
+add_executable(gui_realtime_sim examples/gui_realtime_sim.c)
+target_link_libraries(gui_realtime_sim PRIVATE svz_core)
+target_include_directories(gui_realtime_sim PRIVATE include
+  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/dr_libs)
+set_target_properties(gui_realtime_sim PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/examples)
+add_custom_command(TARGET gui_realtime_sim POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:svz_core> $<TARGET_FILE_DIR:gui_realtime_sim>
+  COMMAND ${CMAKE_COMMAND} -DDIR_SRC=$<TARGET_FILE_DIR:svz_core>
+          -DDIR_DST=$<TARGET_FILE_DIR:gui_realtime_sim>
+          -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_dlls_dir.cmake)
+
 # ---------------------------------------------------------------------------
 # Tests (DSP golden alignment + C ABI lifecycle)
 # ---------------------------------------------------------------------------

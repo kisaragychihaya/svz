@@ -33,7 +33,6 @@ public:
     int                           active_device_id() const { return active_device_id_; }
 
 private:
-    svz_backend_t resolve_auto() const;
     bool          try_append_dml(Ort::SessionOptions& opts, int device_id) const;
     bool          try_append_cuda(Ort::SessionOptions& opts, int device_id) const;
     bool          try_append_openvino(Ort::SessionOptions& opts, const char* device_type) const;
