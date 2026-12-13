@@ -10,7 +10,7 @@
 | **M1 Python 子图导出与数值对齐** | ✅ 完成（交付包已由 `verify_dml/` 全套脚本验证，45 子图 100% 静态、SHA256 24/24 通过） | `SEED_VC_ONNX_DML_TEST_REPORT.md` |
 | **M2 C++ DSP 对齐与离线 Pipeline** | ✅ 完成 | 见下方 M2 验收记录 |
 | **M2.5 多后端运行时（CUDA / OpenVINO）** | ✅ 完成 | 见下方 M2.5 验收记录（CMake `-DSVZ_ORT_RUNTIME=` 三后端实测通过） |
-| M3 实时流式 Pipeline 与跨卡调优 | ⏳ 未开始（C ABI 已有 M3 占位） | — |
+| **M3 实时流式 Pipeline 与跨卡调优** | ✅ 完成 | 见下方 M3 验收记录 |
 | M4 C ABI 加固与 GUI 联调 | ⏳ 未开始 | — |
 | **Linux target 移植** | 📋 TODO（当前仅 Windows；移植面集中在 `ort_session_host.cpp` 的 dlopen/dlsym 或 API 表直调、CMake 的 `.so` 分支、设备枚举 stub；DML 为 Windows 专属，Linux 后端矩阵 = CUDA / OpenVINO / CPU） | 见下方"Linux 移植 TODO" |
 
@@ -60,6 +60,28 @@
 7. **OpenVINO 默认设备取 CPU**。Intel GPU 插件在 Arc 核显上编译 campplus 说话人编码图失败（`convert:/campplus/stats/Cast` 选不到实现，大概率 fp64——Intel GPU 无 fp64 硬件），且编译失败会**直接终止 engine 创建**无降级。GPU/NPU 显式启用：环境变量 `SVZ_OPENVINO_DEVICE=GPU`（或 `GPU.0`/`NPU`/`MULTI:GPU,CPU`）。OpenVINO 运行时（openvino.dll + 插件 + tbb）来自独立 PyPI 包 `openvino==2025.4.1`，与 EP wheel（`onnxruntime-openvino==1.24.1`）配对，构建时递归扁平拷贝全部 DLL；2025.x 运行时无 plugins.xml，按 openvino.dll 所在目录自动发现插件。
 8. **官方 GitHub GPU zip 不含 CUDA 运行时**（cublas/cudnn），pip wheel 则把 ~312MB 依赖静态链进 `onnxruntime_providers_cuda.dll`——自包含部署用 wheel，CMake CUDA 搜索路径同时覆盖两种布局。
 9. **CUDA 直接导出符号是旧版签名（重大坑）**：`onnxruntime.dll` 导出的 `OrtSessionOptionsAppendExecutionProvider_CUDA` 实为 ABI 兼容旧版，签名 `(OrtSessionOptions*, int device_id)`；指针版（`const OrtCUDAProviderOptions*`）**只存在于版本化 API 表**（`OrtApi::SessionOptionsAppendExecutionProvider_CUDA`）。照头文件声明用指针调用旧导出 → 指针被截断成 device_id → provider 内 `gsl::narrow<int16_t>` 抛 `narrowing_error`（工厂创建阶段，ORT 1.24 EP 已插件化，providers_cuda.dll 仅导出 `CreateEpFactories`/`GetProvider`/`ReleaseEpFactory`）。实现：优先旧导出（传 int，内部默认参数），缺失时回退 API 表指针版（结构体镜像按 GPU zip 头文件 1.24 布局：`device_id, cudnn_conv_algo_search, gpu_mem_limit(SIZE_MAX 默认值!), ..., do_copy_in_default_stream(默认 1), tunable_op_*`——与 ≤1.23 旧布局不同）。独立探针（`verify_dml/probe_cuda_append.cpp`，已随清理移除）完成了 复现→修复→通过 的闭环验证。OpenVINO/DML 直接导出签名与头文件一致，无此问题。
+
+### M3 实时流式 Pipeline 验收记录（2026-12-13）
+
+**核心实现**：`core/pipeline/realtime_pipeline.hpp/.cpp`（SPSC 环 + `SoxrStream` 流式重采样 + 3s 环形历史窗 + `content`/`regulator`/CFG×2 Euler DiT/HiFT iSTFT/SOLA 交叉淡化 + 静音门限 + bypass + `set_speaker`/`update_params`/`reset`）、`svz_api_impl.cpp` 完整流式 ABI、`examples/gui_realtime_sim.c`（20ms 实时节奏与加速 soak 压测、流中途热切换）。
+
+**验收数据**（`realtime_v1`，steps=8 / cfg=0.7，RTX 4060 Laptop + i7/Arc 机器）：
+
+| 测试项 | 实测指标 | 结论 |
+| :--- | :--- | :--- |
+| **窗口与参考对齐** | 前 5 活跃块 `win` 滑窗与 Python 参考 `cos=1.000000`、`maxerr=0.00000` | ✅ |
+| **DML 22k→22k**（`backend=1`） | `avg_rtf=0.218`；Log-Mel cos vs ref999 = **0.99043**（vs ref42 = 0.98698；种子基线 ref42 vs ref999 = **0.99056**） | ✅ 达标 |
+| **DML 48k→48k**（`backend=1`） | `avg_rtf=0.208`；Log-Mel cos vs ref999 = **0.98979**（vs ref42 = 0.98735）；`max=0.9990`、`bad=0`、`peak_ws=891.5 MB` | ✅ 达标 |
+| **CUDA 22k→22k**（`backend=2`） | `avg_rtf=0.350`；Log-Mel cos vs DML = **0.99908**，vs ref999 = **0.99079** | ✅ |
+| **OpenVINO CPU 22k→22k**（`backend=5`） | `avg_rtf=2.524`；Log-Mel cos vs DML = **0.99920**，vs ref999 = **0.99016** | ✅ |
+| **30 分钟音频压测**（`SVZ_SIM_SOAK_SEC=1800 SVZ_SIM_FAST=1`，48k DML，限幅前运行） | 5962 块 / 1800s 音频（每 500 块热切换）：工作集 `890.0 MB -> 890.3 MB`（峰值 `894.2 MB`），`avg_rtf=0.168`，`bad=0` | ✅ 无泄漏无崩溃 |
+| **三构建树回归** | `build` / `build_cuda` / `build_ov` 全量编译 + `ctest`（`dsp_alignment`、`c_abi_lifecycle`）各 **2/2** 全过 | ✅ |
+
+**关键修复与踩坑记录**：
+
+10. **前瞻消费步长错误（主因）**：`process_block` 原每次从 `stage16k_` 弹出 `block16k_ + tail16k_`（6316 样本）却只输出 `block22_`（对应 4830 样本），每块丢弃 1486 样本（~93ms）音频且输出总长缩水 30%（Log-Mel 跌至 0.835）。修正为仅消费 `block16k_`（4830）进 `hist16k_`，保留 `tail16k_`（1486）留在 `stage16k_` 前端作为当前块前瞻，同时将 `in_chunk_` 降为 ~20ms 降低积压与尾部损失。
+11. **SOLA 缓冲区未初始化导致拼接失效**：`sola_buf_` 构造及 `reset()` 时长度为 0，`sola_crossfade` 内 `overlap=0` 使 `next_buf` 恒为空，SOLA 从未生效。修正为初始化为 `sola_overlap_`（1764）个零，并在静音门限触发时用全零切片经 `sola_crossfade` 淡出清空历史相位缓冲。
+12. **48k 上采样过冲限幅与排空等待**：`22050 -> 48000` 流式重采样在极值附近会产生最高 `1.268` 的吉布斯过冲，已在 `emit_output`/`bypass` 输出端限幅至 `[-0.999, 0.999]`；同时修复 `gui_realtime_sim.c` 喂完即退出的问题，增加 500ms 尾块排空等待。
 
 ---
 

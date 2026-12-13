@@ -84,13 +84,15 @@ RealtimePipeline::RealtimePipeline(SvzEngine& engine,
     in_sr_  = cfg.input_sample_rate > 0 ? cfg.input_sample_rate : 48000;
     out_sr_ = cfg.output_sample_rate > 0 ? cfg.output_sample_rate : sr_;
 
-    in_chunk_  = (int)std::ceil((double)(block16k_ + tail16k_) * in_sr_ / sr_c_) + 8;
+    // Feed the streaming resampler in ~20ms chunks for low latency and minimal tail loss.
+    in_chunk_  = std::max(64, in_sr_ / 50);
     block_out_ = (int)std::ceil((double)block22_ * out_sr_ / sr_) + 8;
 
     // Validate speaker dims against this manifest.
     validate_speaker(*speaker_);
 
     hist16k_.assign((size_t)content_wav_len_, 0.0f);
+    sola_buf_.assign((size_t)sola_overlap_, 0.0f);
     in_resampler_      = std::make_unique<SoxrStream>((double)in_sr_, (double)sr_c_);
     out_resampler_     = std::make_unique<SoxrStream>((double)sr_, (double)out_sr_);
     bypass_resampler_  = std::make_unique<SoxrStream>((double)sr_c_, (double)out_sr_);
@@ -159,7 +161,7 @@ void RealtimePipeline::reset() {
     stage16k_.clear();
     std::fill(hist16k_.begin(), hist16k_.end(), 0.0f);
     hist_head_ = 0;
-    sola_buf_.clear();
+    sola_buf_.assign((size_t)sola_overlap_, 0.0f);
     rng_.seed(42);
     in_resampler_->reset();
     out_resampler_->reset();
@@ -178,6 +180,7 @@ StreamMetrics RealtimePipeline::metrics() const {
 
 void RealtimePipeline::worker_loop() {
     const size_t need16 = (size_t)(block16k_ + tail16k_);
+    const size_t stage_cap = (size_t)std::ceil((double)in_chunk_ * sr_c_ / in_sr_) + 64;
     while (!stop_.load(std::memory_order_relaxed)) {
         if (in_ring_.available_read() < (size_t)in_chunk_) {
             {
@@ -187,15 +190,18 @@ void RealtimePipeline::worker_loop() {
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
             continue;
         }
-        std::vector<float> inbuf((size_t)in_chunk_);
-        size_t got = in_ring_.read(inbuf.data(), inbuf.size());
-        inbuf.resize(got);
+        while (in_ring_.available_read() >= (size_t)in_chunk_) {
+            std::vector<float> inbuf((size_t)in_chunk_);
+            size_t got = in_ring_.read(inbuf.data(), inbuf.size());
+            if (got == 0) break;
+            inbuf.resize(got);
 
-        // Input-rate -> 16k into the staging deque.
-        std::vector<float> stage_out(need16 + 64, 0.0f);
-        size_t produced = in_resampler_->process(inbuf.data(), inbuf.size(),
-                                                 stage_out.data(), stage_out.size());
-        stage16k_.insert(stage16k_.end(), stage_out.begin(), stage_out.begin() + produced);
+            // Input-rate -> 16k into the staging deque.
+            std::vector<float> stage_out(stage_cap, 0.0f);
+            size_t produced = in_resampler_->process(inbuf.data(), inbuf.size(),
+                                                     stage_out.data(), stage_out.size());
+            stage16k_.insert(stage16k_.end(), stage_out.begin(), stage_out.begin() + produced);
+        }
 
         while (stage16k_.size() >= need16) {
             process_block();
@@ -211,6 +217,9 @@ void RealtimePipeline::emit_output(const std::vector<float>& wav22) {
     std::vector<float> outbuf((size_t)block_out_ + 64, 0.0f);
     size_t produced = out_resampler_->process(wav22.data(), wav22.size(),
                                               outbuf.data(), outbuf.size());
+    for (size_t i = 0; i < produced; ++i) {
+        outbuf[i] = std::max(-0.999f, std::min(outbuf[i], 0.999f));
+    }
     out_ring_.write(outbuf.data(), produced);
 }
 
@@ -219,16 +228,23 @@ void RealtimePipeline::process_block() {
     auto t0 = std::chrono::steady_clock::now();
     static const char* dump_prefix = getenv("SVZ_RT_DUMP_PREFIX");
 
-    // Consume new 16k samples and advance the content-model history ring.
-    for (size_t i = 0; i < need16; ++i) {
+    // Consume block16k_ new samples into hist16k_, leaving tail16k_ lookahead
+    // at the front of stage16k_ for the current block (and next block's step).
+    for (size_t i = 0; i < (size_t)block16k_; ++i) {
         hist16k_[hist_head_] = stage16k_.front();
         stage16k_.pop_front();
         hist_head_ = (hist_head_ + 1) % hist16k_.size();
     }
-    // Logical window: oldest..newest over the last content_wav_len_ samples.
+    // Logical window: oldest (content_wav_len_ - tail16k_) from hist16k_,
+    // followed by tail16k_ lookahead samples from stage16k_.
+    const size_t hist_keep = (size_t)(content_wav_len_ - tail16k_);
+    const size_t hist_skip = hist16k_.size() - hist_keep;
     std::vector<float> win((size_t)content_wav_len_);
-    for (size_t i = 0; i < win.size(); ++i) {
-        win[i] = hist16k_[(hist_head_ + i) % hist16k_.size()];
+    for (size_t i = 0; i < hist_keep; ++i) {
+        win[i] = hist16k_[(hist_head_ + hist_skip + i) % hist16k_.size()];
+    }
+    for (size_t i = 0; i < (size_t)tail16k_; ++i) {
+        win[hist_keep + i] = stage16k_[i];
     }
 
     StreamParams P = params_.load();
@@ -246,14 +262,22 @@ void RealtimePipeline::process_block() {
     }
 
     if (P.bypass) {
+        std::fill(sola_buf_.begin(), sola_buf_.end(), 0.0f);
         std::vector<float> dry((size_t)block16k_);
         std::memcpy(dry.data(), win.data() + (win.size() - need16), dry.size() * sizeof(float));
         std::vector<float> outbuf((size_t)block_out_ + 64, 0.0f);
         size_t produced = bypass_resampler_->process(dry.data(), dry.size(),
                                                      outbuf.data(), outbuf.size());
+        for (size_t i = 0; i < produced; ++i) {
+            outbuf[i] = std::max(-0.999f, std::min(outbuf[i], 0.999f));
+        }
         out_ring_.write(outbuf.data(), produced);
     } else if (silent) {
-        emit_output(std::vector<float>((size_t)block22_, 0.0f));
+        // Crossfade out any lingering sola_buf_ into silence and reset phase buffer.
+        std::vector<float> zeros((size_t)(block22_ + sola_overlap_ + sola_search_), 0.0f);
+        std::vector<float> aligned =
+            sola_crossfade(sola_buf_, zeros, (size_t)block22_, (size_t)sola_search_);
+        emit_output(aligned);
     } else {
         std::shared_ptr<const SpeakerData> spk;
         {
