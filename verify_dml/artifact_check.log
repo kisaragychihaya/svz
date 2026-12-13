@@ -1,0 +1,82 @@
+
+=== offline_v1_svc (sr=44100) ===
+  manifest[regulator       ] regulator_fp16.onnx              sha256_ok=True (0.05s)
+  manifest[dit             ] dit_estimator_fp16.onnx          sha256_ok=True (0.69s)
+  manifest[vocoder         ] bigvgan_44k_vocoder_fp16.onnx    sha256_ok=True (0.54s)
+  manifest[rmvpe           ] rmvpe_fp16.onnx                  sha256_ok=True (0.39s)
+  graph bigvgan_44k_vocoder_fp16.onnx      opset=17 nodes= 1892 Shape=0 Range=0 dyn=[]
+  graph bigvgan_44k_vocoder_fp32.onnx      opset=17 nodes= 1453 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp16.onnx            opset=17 nodes= 1659 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp32.onnx            opset=17 nodes= 1475 Shape=0 Range=0 dyn=[]
+  graph regulator_fp16.onnx                opset=17 nodes=   98 Shape=0 Range=0 dyn=[]
+  graph regulator_fp32.onnx                opset=17 nodes=   79 Shape=0 Range=0 dyn=[]
+  graph rmvpe_fp16.onnx                    opset=17 nodes=  331 Shape=0 Range=0 dyn=[]
+  graph rmvpe_fp32.onnx                    opset=17 nodes=  326 Shape=0 Range=0 dyn=[]
+
+=== offline_v1_whisper (sr=22050) ===
+  manifest[content         ] content_fp16.onnx                sha256_ok=True (0.35s)
+  manifest[speaker         ] speaker_fp32.onnx                sha256_ok=True (0.06s)
+  manifest[regulator       ] regulator_fp16.onnx              sha256_ok=True (0.02s)
+  manifest[regulator_prompt] regulator_prompt_fp16.onnx       sha256_ok=True (0.03s)
+  manifest[dit             ] dit_estimator_fp16.onnx          sha256_ok=True (0.37s)
+  manifest[vocoder         ] bigvgan_vocoder_fp16.onnx        sha256_ok=True (0.49s)
+  graph bigvgan_vocoder_fp16.onnx          opset=17 nodes= 1892 Shape=0 Range=0 dyn=[]
+  graph bigvgan_vocoder_fp32.onnx          opset=17 nodes= 1453 Shape=0 Range=0 dyn=[]
+  graph content_fp16.onnx                  opset=17 nodes=  495 Shape=0 Range=0 dyn=[]
+  graph content_fp32.onnx                  opset=17 nodes=  391 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp16.onnx            opset=17 nodes= 1447 Shape=0 Range=0 dyn=[]
+  [RETRY 1] dit_estimator_fp32.onnx: [Errno 22] Invalid argument
+  graph dit_estimator_fp32.onnx            opset=17 nodes= 1299 Shape=0 Range=0 dyn=[]
+  graph regulator_fp16.onnx                opset=17 nodes=   59 Shape=0 Range=0 dyn=[]
+  graph regulator_fp32.onnx                opset=17 nodes=   45 Shape=0 Range=0 dyn=[]
+  graph regulator_prompt_fp16.onnx         opset=17 nodes=   59 Shape=0 Range=0 dyn=[]
+  graph regulator_prompt_fp32.onnx         opset=17 nodes=   45 Shape=0 Range=0 dyn=[]
+  graph speaker_fp32.onnx                  opset=17 nodes= 1466 Shape=105 Range=0 dyn=['T_ref']
+
+=== offline_v2 (sr=22050) ===
+  manifest[content         ] content_fp16.onnx                sha256_ok=True (1.63s)
+  manifest[speaker         ] speaker_fp32.onnx                sha256_ok=True (0.11s)
+  manifest[regulator       ] regulator_fp16.onnx              sha256_ok=True (0.06s)
+  manifest[regulator_prompt] regulator_prompt_fp16.onnx       sha256_ok=True (0.04s)
+  manifest[dit             ] dit_estimator_fp16.onnx          sha256_ok=True (0.34s)
+  manifest[vocoder         ] bigvgan_vocoder_fp16.onnx        sha256_ok=True (0.52s)
+  manifest[ar_prefill      ] ar_prefill_fp16.onnx             sha256_ok=True (0.38s)
+  manifest[ar_decode_step  ] ar_decode_step_fp16.onnx         sha256_ok=True (69.83s)
+  graph ar_decode_step_fp16.onnx           opset=17 nodes= 1122 Shape=24 Range=0 dyn=['T_past', 'T_past']
+  graph ar_decode_step_fp32.onnx           opset=17 nodes=  993 Shape=24 Range=0 dyn=['T_past', 'T_past']
+  graph ar_prefill_fp16.onnx               opset=17 nodes= 1700 Shape=111 Range=2 dyn=['T_cond', 'T_prompt']
+  graph ar_prefill_fp32.onnx               opset=17 nodes= 1525 Shape=111 Range=2 dyn=['T_cond', 'T_prompt']
+  graph bigvgan_vocoder_fp16.onnx          opset=17 nodes= 1892 Shape=0 Range=0 dyn=[]
+  graph bigvgan_vocoder_fp32.onnx          opset=17 nodes= 1453 Shape=0 Range=0 dyn=[]
+  graph content_fp16.onnx                  opset=17 nodes= 2019 Shape=0 Range=0 dyn=[]
+  [RETRY 1] content_fp32.onnx: [Errno 22] Invalid argument
+  graph content_fp32.onnx                  opset=17 nodes= 1491 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp16.onnx            opset=17 nodes= 1349 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp32.onnx            opset=17 nodes= 1205 Shape=0 Range=0 dyn=[]
+  graph regulator_fp16.onnx                opset=17 nodes=   55 Shape=0 Range=0 dyn=[]
+  graph regulator_fp32.onnx                opset=17 nodes=   42 Shape=0 Range=0 dyn=[]
+  graph regulator_prompt_fp16.onnx         opset=17 nodes=   55 Shape=0 Range=0 dyn=[]
+  graph regulator_prompt_fp32.onnx         opset=17 nodes=   42 Shape=0 Range=0 dyn=[]
+  graph speaker_fp32.onnx                  opset=17 nodes= 1466 Shape=105 Range=0 dyn=['T_ref']
+
+=== realtime_v1 (sr=22050) ===
+  manifest[content         ] content_fp16.onnx                sha256_ok=True (0.68s)
+  manifest[speaker         ] speaker_fp32.onnx                sha256_ok=True (0.08s)
+  manifest[regulator       ] regulator_fp16.onnx              sha256_ok=True (0.02s)
+  manifest[regulator_prompt] regulator_prompt_fp16.onnx       sha256_ok=True (0.03s)
+  manifest[dit             ] dit_estimator_fp16.onnx          sha256_ok=True (0.09s)
+  manifest[vocoder         ] hift_vocoder_fp16.onnx           sha256_ok=True (0.09s)
+  graph content_fp16.onnx                  opset=17 nodes=  630 Shape=0 Range=0 dyn=[]
+  [RETRY 1] content_fp32.onnx: [Errno 22] Invalid argument
+  graph content_fp32.onnx                  opset=17 nodes=  489 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp16.onnx            opset=17 nodes=  823 Shape=0 Range=0 dyn=[]
+  graph dit_estimator_fp32.onnx            opset=17 nodes=  719 Shape=0 Range=0 dyn=[]
+  graph hift_vocoder_fp16.onnx             opset=17 nodes=  596 Shape=0 Range=0 dyn=[]
+  graph hift_vocoder_fp32.onnx             opset=17 nodes=  389 Shape=0 Range=0 dyn=[]
+  graph regulator_fp16.onnx                opset=17 nodes=   59 Shape=0 Range=0 dyn=[]
+  graph regulator_fp32.onnx                opset=17 nodes=   45 Shape=0 Range=0 dyn=[]
+  graph regulator_prompt_fp16.onnx         opset=17 nodes=   59 Shape=0 Range=0 dyn=[]
+  graph regulator_prompt_fp32.onnx         opset=17 nodes=   45 Shape=0 Range=0 dyn=[]
+  graph speaker_fp32.onnx                  opset=17 nodes= 1466 Shape=105 Range=0 dyn=['T_ref']
+
+Saved report to C:\Users\chen\Desktop\svz\verify_dml\artifact_report.json

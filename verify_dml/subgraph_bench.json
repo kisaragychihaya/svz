@@ -1,0 +1,196 @@
+{
+  "realtime_v1": {
+    "content": {
+      "file": "content_fp16.onnx",
+      "size_mb": 313.65,
+      "cpu": {
+        "load_s": 101.179,
+        "median_ms": 162.774,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 1.91,
+          "median_ms": 9.001,
+          "speedup_vs_cpu": 18.08,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999928,
+          "max_abs_err_vs_cpu": 0.0283203125,
+          "ep_nodes": {
+            "DmlExecutionProvider": 615
+          },
+          "cpu_fallback_ops": {}
+        },
+        "intel_arc": {
+          "load_s": 5.879,
+          "median_ms": 86.381,
+          "speedup_vs_cpu": 1.88,
+          "nan": false,
+          "min_cos_vs_cpu": 0.99948,
+          "max_abs_err_vs_cpu": 0.03955078125,
+          "ep_nodes": {
+            "DmlExecutionProvider": 615
+          },
+          "cpu_fallback_ops": {}
+        }
+      }
+    },
+    "speaker": {
+      "file": "speaker_fp32.onnx",
+      "size_mb": 26.86,
+      "cpu": {
+        "load_s": 4.75,
+        "median_ms": 4.648,
+        "nan": true
+      },
+      "dml": {
+        "rtx4060": {
+          "error": "'utf-8' codec can't decode byte 0xb2 in position 392: invalid start byte"
+        },
+        "intel_arc": {
+          "error": "'utf-8' codec can't decode byte 0xb2 in position 392: invalid start byte"
+        }
+      }
+    },
+    "regulator": {
+      "file": "regulator_fp16.onnx",
+      "size_mb": 4.43,
+      "cpu": {
+        "load_s": 0.032,
+        "median_ms": 2.517,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 0.145,
+          "median_ms": 0.986,
+          "speedup_vs_cpu": 2.55,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999999,
+          "max_abs_err_vs_cpu": 0.0003662109375,
+          "ep_nodes": {
+            "DmlExecutionProvider": 55
+          },
+          "cpu_fallback_ops": {}
+        },
+        "intel_arc": {
+          "load_s": 0.686,
+          "median_ms": 1.312,
+          "speedup_vs_cpu": 1.92,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999975,
+          "max_abs_err_vs_cpu": 0.001953125,
+          "ep_nodes": {
+            "DmlExecutionProvider": 55
+          },
+          "cpu_fallback_ops": {}
+        }
+      }
+    },
+    "regulator_prompt": {
+      "file": "regulator_prompt_fp16.onnx",
+      "size_mb": 4.43,
+      "cpu": {
+        "load_s": 1.472,
+        "median_ms": 4.762,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 0.172,
+          "median_ms": 1.654,
+          "speedup_vs_cpu": 2.88,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999998,
+          "max_abs_err_vs_cpu": 0.0003662109375,
+          "ep_nodes": {
+            "DmlExecutionProvider": 55
+          },
+          "cpu_fallback_ops": {}
+        },
+        "intel_arc": {
+          "load_s": 0.114,
+          "median_ms": 1.405,
+          "speedup_vs_cpu": 3.39,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999974,
+          "max_abs_err_vs_cpu": 0.0015869140625,
+          "ep_nodes": {
+            "DmlExecutionProvider": 55
+          },
+          "cpu_fallback_ops": {}
+        }
+      }
+    },
+    "dit": {
+      "file": "dit_estimator_fp16.onnx",
+      "size_mb": 35.08,
+      "cpu": {
+        "load_s": 6.009,
+        "median_ms": 82.761,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 0.538,
+          "median_ms": 14.087,
+          "speedup_vs_cpu": 5.88,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999997,
+          "max_abs_err_vs_cpu": 0.0390625,
+          "ep_nodes": {
+            "DmlExecutionProvider": 797
+          },
+          "cpu_fallback_ops": {}
+        },
+        "intel_arc": {
+          "load_s": 0.661,
+          "median_ms": 32.993,
+          "speedup_vs_cpu": 2.51,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999983,
+          "max_abs_err_vs_cpu": 0.0703125,
+          "ep_nodes": {
+            "DmlExecutionProvider": 797
+          },
+          "cpu_fallback_ops": {}
+        }
+      }
+    },
+    "vocoder": {
+      "file": "hift_vocoder_fp16.onnx",
+      "size_mb": 39.48,
+      "cpu": {
+        "load_s": 7.553,
+        "median_ms": 149.952,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 1.032,
+          "median_ms": 21.97,
+          "speedup_vs_cpu": 6.83,
+          "nan": false,
+          "min_cos_vs_cpu": 0.992471,
+          "max_abs_err_vs_cpu": 22.0,
+          "ep_nodes": {
+            "DmlExecutionProvider": 583
+          },
+          "cpu_fallback_ops": {}
+        },
+        "intel_arc": {
+          "load_s": 7.809,
+          "median_ms": 81.104,
+          "speedup_vs_cpu": 1.85,
+          "nan": false,
+          "min_cos_vs_cpu": 0.983047,
+          "max_abs_err_vs_cpu": 28.9375,
+          "ep_nodes": {
+            "DmlExecutionProvider": 583
+          },
+          "cpu_fallback_ops": {}
+        }
+      }
+    }
+  }
+}

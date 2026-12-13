@@ -1,0 +1,147 @@
+{
+  "offline_v2": {
+    "content": {
+      "file": "content_fp16.onnx",
+      "size_mb": 548.67,
+      "cpu": {
+        "load_s": 2.705,
+        "median_ms": 964.071,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 2.724,
+          "median_ms": 50.139,
+          "speedup_vs_cpu": 19.23,
+          "nan": false,
+          "min_cos_vs_cpu": null,
+          "max_abs_err_vs_cpu": null,
+          "min_token_match_vs_cpu": 0.657315,
+          "ep_nodes": {
+            "DmlExecutionProvider": 2000
+          },
+          "cpu_fallback_ops": {}
+        },
+        "intel_arc": {
+          "load_s": 2.275,
+          "median_ms": 423.414,
+          "speedup_vs_cpu": 2.28,
+          "nan": false,
+          "min_cos_vs_cpu": null,
+          "max_abs_err_vs_cpu": null,
+          "min_token_match_vs_cpu": 0.08016,
+          "ep_nodes": {
+            "DmlExecutionProvider": 2000
+          },
+          "cpu_fallback_ops": {}
+        }
+      }
+    },
+    "ar_prefill": {
+      "file": "ar_prefill_fp16.onnx",
+      "size_mb": 175.85,
+      "cpu": {
+        "load_s": 1.423,
+        "median_ms": 133.089,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 0.953,
+          "median_ms": 17.842,
+          "speedup_vs_cpu": 7.46,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999987,
+          "max_abs_err_vs_cpu": 0.046875,
+          "min_token_match_vs_cpu": null,
+          "ep_nodes": {
+            "DmlExecutionProvider": 1204,
+            "CPUExecutionProvider": 380
+          },
+          "cpu_fallback_ops": {
+            "Gather": 112,
+            "Add": 2,
+            "Unsqueeze": 49,
+            "Concat": 73,
+            "Slice": 60,
+            "Reshape": 24,
+            "Cast": 60
+          }
+        },
+        "intel_arc": {
+          "load_s": 0.842,
+          "median_ms": 80.515,
+          "speedup_vs_cpu": 1.65,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999998,
+          "max_abs_err_vs_cpu": 0.016845703125,
+          "min_token_match_vs_cpu": null,
+          "ep_nodes": {
+            "DmlExecutionProvider": 1204,
+            "CPUExecutionProvider": 380
+          },
+          "cpu_fallback_ops": {
+            "Gather": 112,
+            "Add": 2,
+            "Unsqueeze": 49,
+            "Concat": 73,
+            "Slice": 60,
+            "Reshape": 24,
+            "Cast": 60
+          }
+        }
+      }
+    },
+    "ar_decode_step": {
+      "file": "ar_decode_step_fp16.onnx",
+      "size_mb": 159.71,
+      "cpu": {
+        "load_s": 58.522,
+        "median_ms": 12.838,
+        "nan": false
+      },
+      "dml": {
+        "rtx4060": {
+          "load_s": 0.717,
+          "median_ms": 5.686,
+          "speedup_vs_cpu": 2.26,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999997,
+          "max_abs_err_vs_cpu": 0.0148237943649292,
+          "min_token_match_vs_cpu": null,
+          "ep_nodes": {
+            "DmlExecutionProvider": 1039,
+            "CPUExecutionProvider": 54
+          },
+          "cpu_fallback_ops": {
+            "Gather": 3,
+            "Reshape": 1,
+            "Cast": 2,
+            "Slice": 24,
+            "Concat": 24
+          }
+        },
+        "intel_arc": {
+          "load_s": 1.49,
+          "median_ms": 18.057,
+          "speedup_vs_cpu": 0.71,
+          "nan": false,
+          "min_cos_vs_cpu": 0.999919,
+          "max_abs_err_vs_cpu": 0.06595155596733093,
+          "min_token_match_vs_cpu": null,
+          "ep_nodes": {
+            "DmlExecutionProvider": 1039,
+            "CPUExecutionProvider": 54
+          },
+          "cpu_fallback_ops": {
+            "Gather": 3,
+            "Reshape": 1,
+            "Cast": 2,
+            "Slice": 24,
+            "Concat": 24
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+# Build trees
+/build/
+/build_*/
+out/
+*.exe
+*.dll
+*.lib
+*.pdb
+*.obj
+*.ilk
+
+# Python venv & caches
+.venv/
+__pycache__/
+*.pyc
+
+# Large vendored runtimes / models (re-downloadable; see CMake SVZ_ORT_RUNTIME)
+third_party/ort_runtimes/
+models/
+
+# Generated verification artifacts
+verify_dml/outputs/*
+!verify_dml/outputs/.gitkeep
+
+# User-local test inputs at repo root
+录音*.m4a
+template.mp3
+
+# Editor/OS noise
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db

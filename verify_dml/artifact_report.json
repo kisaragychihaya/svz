@@ -1,0 +1,3554 @@
+{
+  "offline_v1_svc": {
+    "manifest_models": {
+      "regulator": {
+        "file": "regulator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 16950020,
+        "expected_size": 16950020
+      },
+      "dit": {
+        "file": "dit_estimator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 348820896,
+        "expected_size": 348820896
+      },
+      "vocoder": {
+        "file": "bigvgan_44k_vocoder_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 244904542,
+        "expected_size": 244904542
+      },
+      "rmvpe": {
+        "file": "rmvpe_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 183679341,
+        "expected_size": 183679341
+      }
+    },
+    "onnx_files": {
+      "bigvgan_44k_vocoder_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1892,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              128,
+              861
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "wav",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              440832
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            439
+          ],
+          [
+            "Mul",
+            315
+          ],
+          [
+            "Conv",
+            219
+          ],
+          [
+            "Pad",
+            206
+          ],
+          [
+            "Add",
+            175
+          ],
+          [
+            "Constant",
+            113
+          ],
+          [
+            "Sin",
+            109
+          ],
+          [
+            "Pow",
+            109
+          ]
+        ]
+      },
+      "bigvgan_44k_vocoder_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1453,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              128,
+              861
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "wav",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              440832
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            315
+          ],
+          [
+            "Conv",
+            219
+          ],
+          [
+            "Pad",
+            206
+          ],
+          [
+            "Add",
+            175
+          ],
+          [
+            "Constant",
+            113
+          ],
+          [
+            "Sin",
+            109
+          ],
+          [
+            "Pow",
+            109
+          ],
+          [
+            "ConvTranspose",
+            103
+          ]
+        ]
+      },
+      "dit_estimator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1659,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              128,
+              1033
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              128,
+              1033
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1033,
+              768
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              1033
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              128,
+              1033
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            347
+          ],
+          [
+            "Reshape",
+            193
+          ],
+          [
+            "Cast",
+            184
+          ],
+          [
+            "Add",
+            155
+          ],
+          [
+            "MatMul",
+            119
+          ],
+          [
+            "Unsqueeze",
+            105
+          ],
+          [
+            "Transpose",
+            88
+          ],
+          [
+            "Gather",
+            68
+          ]
+        ]
+      },
+      "dit_estimator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1475,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              128,
+              1033
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              128,
+              1033
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1033,
+              768
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              1033
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              128,
+              1033
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            347
+          ],
+          [
+            "Reshape",
+            193
+          ],
+          [
+            "Add",
+            155
+          ],
+          [
+            "MatMul",
+            119
+          ],
+          [
+            "Unsqueeze",
+            105
+          ],
+          [
+            "Transpose",
+            88
+          ],
+          [
+            "Gather",
+            68
+          ],
+          [
+            "Split",
+            52
+          ]
+        ]
+      },
+      "regulator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 98,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              500,
+              768
+            ]
+          },
+          {
+            "name": "f0",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              861,
+              768
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            24
+          ],
+          [
+            "Mul",
+            13
+          ],
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Constant",
+            8
+          ],
+          [
+            "Add",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ]
+        ]
+      },
+      "regulator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 79,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              500,
+              768
+            ]
+          },
+          {
+            "name": "f0",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              861,
+              768
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            13
+          ],
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Constant",
+            8
+          ],
+          [
+            "Add",
+            8
+          ],
+          [
+            "Cast",
+            5
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ]
+        ]
+      },
+      "rmvpe_fp16.onnx": {
+        "opset": 17,
+        "nodes": 331,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel_128",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              128,
+              1024
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "f0_salience",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1024,
+              360
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Conv",
+            124
+          ],
+          [
+            "Relu",
+            117
+          ],
+          [
+            "Add",
+            56
+          ],
+          [
+            "Cast",
+            5
+          ],
+          [
+            "Transpose",
+            5
+          ],
+          [
+            "AveragePool",
+            5
+          ],
+          [
+            "ConvTranspose",
+            5
+          ],
+          [
+            "Concat",
+            5
+          ]
+        ]
+      },
+      "rmvpe_fp32.onnx": {
+        "opset": 17,
+        "nodes": 326,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel_128",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              128,
+              1024
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "f0_salience",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1024,
+              360
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Conv",
+            124
+          ],
+          [
+            "Relu",
+            117
+          ],
+          [
+            "Add",
+            56
+          ],
+          [
+            "Transpose",
+            5
+          ],
+          [
+            "AveragePool",
+            5
+          ],
+          [
+            "ConvTranspose",
+            5
+          ],
+          [
+            "Concat",
+            5
+          ],
+          [
+            "Reshape",
+            4
+          ]
+        ]
+      }
+    }
+  },
+  "offline_v1_whisper": {
+    "manifest_models": {
+      "content": {
+        "file": "content_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 176511528,
+        "expected_size": 176511528
+      },
+      "speaker": {
+        "file": "speaker_fp32.onnx",
+        "sha256_ok": true,
+        "size_bytes": 28169483,
+        "expected_size": 28169483
+      },
+      "regulator": {
+        "file": "regulator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 7632100,
+        "expected_size": 7632100
+      },
+      "regulator_prompt": {
+        "file": "regulator_prompt_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 7632092,
+        "expected_size": 7632092
+      },
+      "dit": {
+        "file": "dit_estimator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 188366816,
+        "expected_size": 188366816
+      },
+      "vocoder": {
+        "file": "bigvgan_vocoder_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 224997912,
+        "expected_size": 224997912
+      }
+    },
+    "onnx_files": {
+      "bigvgan_vocoder_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1892,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              862
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "wav",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              220672
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            439
+          ],
+          [
+            "Mul",
+            315
+          ],
+          [
+            "Conv",
+            219
+          ],
+          [
+            "Pad",
+            206
+          ],
+          [
+            "Add",
+            175
+          ],
+          [
+            "Constant",
+            113
+          ],
+          [
+            "Sin",
+            109
+          ],
+          [
+            "Pow",
+            109
+          ]
+        ]
+      },
+      "bigvgan_vocoder_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1453,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              862
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "wav",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              220672
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            315
+          ],
+          [
+            "Conv",
+            219
+          ],
+          [
+            "Pad",
+            206
+          ],
+          [
+            "Add",
+            175
+          ],
+          [
+            "Constant",
+            113
+          ],
+          [
+            "Sin",
+            109
+          ],
+          [
+            "Pow",
+            109
+          ],
+          [
+            "ConvTranspose",
+            103
+          ]
+        ]
+      },
+      "content_fp16.onnx": {
+        "opset": 17,
+        "nodes": 495,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "whisper_mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              3000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1500,
+              768
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            104
+          ],
+          [
+            "Reshape",
+            84
+          ],
+          [
+            "Add",
+            63
+          ],
+          [
+            "Transpose",
+            49
+          ],
+          [
+            "Mul",
+            39
+          ],
+          [
+            "MatMul",
+            36
+          ],
+          [
+            "Gemm",
+            36
+          ],
+          [
+            "LayerNormalization",
+            25
+          ]
+        ]
+      },
+      "content_fp32.onnx": {
+        "opset": 17,
+        "nodes": 391,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "whisper_mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              3000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1500,
+              768
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            84
+          ],
+          [
+            "Add",
+            63
+          ],
+          [
+            "Transpose",
+            49
+          ],
+          [
+            "Mul",
+            39
+          ],
+          [
+            "MatMul",
+            36
+          ],
+          [
+            "Gemm",
+            36
+          ],
+          [
+            "LayerNormalization",
+            25
+          ],
+          [
+            "Div",
+            14
+          ]
+        ]
+      },
+      "dit_estimator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1447,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1034,
+              512
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              1034
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            285
+          ],
+          [
+            "Reshape",
+            152
+          ],
+          [
+            "Cast",
+            148
+          ],
+          [
+            "Add",
+            144
+          ],
+          [
+            "MatMul",
+            91
+          ],
+          [
+            "Unsqueeze",
+            84
+          ],
+          [
+            "Transpose",
+            70
+          ],
+          [
+            "Slice",
+            57
+          ]
+        ]
+      },
+      "dit_estimator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1299,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1034,
+              512
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              1034
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            285
+          ],
+          [
+            "Reshape",
+            152
+          ],
+          [
+            "Add",
+            144
+          ],
+          [
+            "MatMul",
+            91
+          ],
+          [
+            "Unsqueeze",
+            84
+          ],
+          [
+            "Transpose",
+            70
+          ],
+          [
+            "Slice",
+            57
+          ],
+          [
+            "Gather",
+            52
+          ]
+        ]
+      },
+      "regulator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 59,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              500,
+              768
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              862,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            14
+          ],
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ]
+        ]
+      },
+      "regulator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 45,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              500,
+              768
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              862,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ],
+          [
+            "Constant",
+            2
+          ]
+        ]
+      },
+      "regulator_prompt_fp16.onnx": {
+        "opset": 17,
+        "nodes": 59,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              100,
+              768
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              172,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            14
+          ],
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ]
+        ]
+      },
+      "regulator_prompt_fp32.onnx": {
+        "opset": 17,
+        "nodes": 45,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              100,
+              768
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              172,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ],
+          [
+            "Constant",
+            2
+          ]
+        ]
+      },
+      "speaker_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1466,
+        "shape_ops": 105,
+        "range_ops": 0,
+        "dynamic_dims": [
+          "T_ref"
+        ],
+        "inputs": [
+          {
+            "name": "fbank",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              "T_ref",
+              80
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "style_emb",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              192
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Conv",
+            225
+          ],
+          [
+            "Relu",
+            171
+          ],
+          [
+            "Unsqueeze",
+            158
+          ],
+          [
+            "Shape",
+            105
+          ],
+          [
+            "Gather",
+            105
+          ],
+          [
+            "Concat",
+            105
+          ],
+          [
+            "Add",
+            56
+          ],
+          [
+            "BatchNormalization",
+            56
+          ]
+        ]
+      }
+    }
+  },
+  "offline_v2": {
+    "manifest_models": {
+      "content": {
+        "file": "content_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 575319147,
+        "expected_size": 575319147
+      },
+      "speaker": {
+        "file": "speaker_fp32.onnx",
+        "sha256_ok": true,
+        "size_bytes": 28169483,
+        "expected_size": 28169483
+      },
+      "regulator": {
+        "file": "regulator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 8415601,
+        "expected_size": 8415601
+      },
+      "regulator_prompt": {
+        "file": "regulator_prompt_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 8415601,
+        "expected_size": 8415601
+      },
+      "dit": {
+        "file": "dit_estimator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 133977368,
+        "expected_size": 133977368
+      },
+      "vocoder": {
+        "file": "bigvgan_vocoder_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 224997912,
+        "expected_size": 224997912
+      },
+      "ar_prefill": {
+        "file": "ar_prefill_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 184392004,
+        "expected_size": 184392004
+      },
+      "ar_decode_step": {
+        "file": "ar_decode_step_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 167468541,
+        "expected_size": 167468541
+      }
+    },
+    "onnx_files": {
+      "ar_decode_step_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1122,
+        "shape_ops": 24,
+        "range_ops": 0,
+        "dynamic_dims": [
+          "T_past",
+          "T_past"
+        ],
+        "inputs": [
+          {
+            "name": "token_id",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              1
+            ]
+          },
+          {
+            "name": "input_pos",
+            "dtype": "INT64",
+            "shape": [
+              1
+            ]
+          },
+          {
+            "name": "past_k",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_past",
+              64
+            ]
+          },
+          {
+            "name": "past_v",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_past",
+              64
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "logits",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              2049
+            ]
+          },
+          {
+            "name": "new_k",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_new",
+              64
+            ]
+          },
+          {
+            "name": "new_v",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_new",
+              64
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            219
+          ],
+          [
+            "Cast",
+            131
+          ],
+          [
+            "Reshape",
+            97
+          ],
+          [
+            "Unsqueeze",
+            96
+          ],
+          [
+            "MatMul",
+            85
+          ],
+          [
+            "Gather",
+            76
+          ],
+          [
+            "Concat",
+            74
+          ],
+          [
+            "Add",
+            73
+          ]
+        ]
+      },
+      "ar_decode_step_fp32.onnx": {
+        "opset": 17,
+        "nodes": 993,
+        "shape_ops": 24,
+        "range_ops": 0,
+        "dynamic_dims": [
+          "T_past",
+          "T_past"
+        ],
+        "inputs": [
+          {
+            "name": "token_id",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              1
+            ]
+          },
+          {
+            "name": "input_pos",
+            "dtype": "INT64",
+            "shape": [
+              1
+            ]
+          },
+          {
+            "name": "past_k",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_past",
+              64
+            ]
+          },
+          {
+            "name": "past_v",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_past",
+              64
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "logits",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              2049
+            ]
+          },
+          {
+            "name": "new_k",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_new",
+              64
+            ]
+          },
+          {
+            "name": "new_v",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_new",
+              64
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            219
+          ],
+          [
+            "Reshape",
+            97
+          ],
+          [
+            "Unsqueeze",
+            96
+          ],
+          [
+            "MatMul",
+            85
+          ],
+          [
+            "Gather",
+            76
+          ],
+          [
+            "Concat",
+            74
+          ],
+          [
+            "Add",
+            73
+          ],
+          [
+            "Transpose",
+            60
+          ]
+        ]
+      },
+      "ar_prefill_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1700,
+        "shape_ops": 111,
+        "range_ops": 2,
+        "dynamic_dims": [
+          "T_cond",
+          "T_prompt"
+        ],
+        "inputs": [
+          {
+            "name": "cond_tokens",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              "T_cond"
+            ]
+          },
+          {
+            "name": "prompt_tokens",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              "T_prompt"
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "logits",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              "MatMullogits_dim_1",
+              2049
+            ]
+          },
+          {
+            "name": "past_k",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              "Concatpast_k_dim_1",
+              "Concatpast_k_dim_2",
+              "T_kv",
+              "Concatpast_k_dim_4"
+            ]
+          },
+          {
+            "name": "past_v",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_kv",
+              64
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            235
+          ],
+          [
+            "Mul",
+            219
+          ],
+          [
+            "Gather",
+            174
+          ],
+          [
+            "Unsqueeze",
+            169
+          ],
+          [
+            "Reshape",
+            144
+          ],
+          [
+            "Concat",
+            125
+          ],
+          [
+            "Shape",
+            111
+          ],
+          [
+            "Add",
+            87
+          ]
+        ]
+      },
+      "ar_prefill_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1525,
+        "shape_ops": 111,
+        "range_ops": 2,
+        "dynamic_dims": [
+          "T_cond",
+          "T_prompt"
+        ],
+        "inputs": [
+          {
+            "name": "cond_tokens",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              "T_cond"
+            ]
+          },
+          {
+            "name": "prompt_tokens",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              "T_prompt"
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "logits",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              "MatMullogits_dim_1",
+              2049
+            ]
+          },
+          {
+            "name": "past_k",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              "Concatpast_k_dim_1",
+              "Concatpast_k_dim_2",
+              "T_kv",
+              "Concatpast_k_dim_4"
+            ]
+          },
+          {
+            "name": "past_v",
+            "dtype": "FLOAT",
+            "shape": [
+              12,
+              1,
+              2,
+              "T_kv",
+              64
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            219
+          ],
+          [
+            "Gather",
+            174
+          ],
+          [
+            "Unsqueeze",
+            169
+          ],
+          [
+            "Reshape",
+            144
+          ],
+          [
+            "Concat",
+            125
+          ],
+          [
+            "Shape",
+            111
+          ],
+          [
+            "Add",
+            87
+          ],
+          [
+            "MatMul",
+            85
+          ]
+        ]
+      },
+      "bigvgan_vocoder_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1892,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              862
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "wav",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              220672
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            439
+          ],
+          [
+            "Mul",
+            315
+          ],
+          [
+            "Conv",
+            219
+          ],
+          [
+            "Pad",
+            206
+          ],
+          [
+            "Add",
+            175
+          ],
+          [
+            "Constant",
+            113
+          ],
+          [
+            "Sin",
+            109
+          ],
+          [
+            "Pow",
+            109
+          ]
+        ]
+      },
+      "bigvgan_vocoder_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1453,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              862
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "wav",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              1,
+              220672
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            315
+          ],
+          [
+            "Conv",
+            219
+          ],
+          [
+            "Pad",
+            206
+          ],
+          [
+            "Add",
+            175
+          ],
+          [
+            "Constant",
+            113
+          ],
+          [
+            "Sin",
+            109
+          ],
+          [
+            "Pow",
+            109
+          ],
+          [
+            "ConvTranspose",
+            103
+          ]
+        ]
+      },
+      "content_fp16.onnx": {
+        "opset": 17,
+        "nodes": 2019,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "wav_16k",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              160000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "indices_wide",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          },
+          {
+            "name": "indices_narrow",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            530
+          ],
+          [
+            "Add",
+            286
+          ],
+          [
+            "Reshape",
+            228
+          ],
+          [
+            "Mul",
+            204
+          ],
+          [
+            "Transpose",
+            140
+          ],
+          [
+            "Gemm",
+            105
+          ],
+          [
+            "Div",
+            101
+          ],
+          [
+            "ReduceMean",
+            74
+          ]
+        ]
+      },
+      "content_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1491,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "wav_16k",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              160000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "indices_wide",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          },
+          {
+            "name": "indices_narrow",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Add",
+            286
+          ],
+          [
+            "Reshape",
+            228
+          ],
+          [
+            "Mul",
+            204
+          ],
+          [
+            "Transpose",
+            140
+          ],
+          [
+            "Gemm",
+            105
+          ],
+          [
+            "Div",
+            101
+          ],
+          [
+            "ReduceMean",
+            74
+          ],
+          [
+            "MatMul",
+            54
+          ]
+        ]
+      },
+      "dit_estimator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 1349,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1034,
+              512
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              1034
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            294
+          ],
+          [
+            "Add",
+            146
+          ],
+          [
+            "Cast",
+            144
+          ],
+          [
+            "Reshape",
+            125
+          ],
+          [
+            "MatMul",
+            91
+          ],
+          [
+            "Unsqueeze",
+            82
+          ],
+          [
+            "Slice",
+            82
+          ],
+          [
+            "Transpose",
+            68
+          ]
+        ]
+      },
+      "dit_estimator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1205,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1034,
+              512
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              1034
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              1034
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            294
+          ],
+          [
+            "Add",
+            146
+          ],
+          [
+            "Reshape",
+            125
+          ],
+          [
+            "MatMul",
+            91
+          ],
+          [
+            "Unsqueeze",
+            82
+          ],
+          [
+            "Slice",
+            82
+          ],
+          [
+            "Transpose",
+            68
+          ],
+          [
+            "Gather",
+            53
+          ]
+        ]
+      },
+      "regulator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 55,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "indices_wide",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              862,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            13
+          ],
+          [
+            "Reshape",
+            8
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            4
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ]
+        ]
+      },
+      "regulator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 42,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "indices_wide",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              862,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            8
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            4
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ],
+          [
+            "Constant",
+            2
+          ]
+        ]
+      },
+      "regulator_prompt_fp16.onnx": {
+        "opset": 17,
+        "nodes": 55,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "indices_wide",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              172,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            13
+          ],
+          [
+            "Reshape",
+            8
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            4
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ]
+        ]
+      },
+      "regulator_prompt_fp32.onnx": {
+        "opset": 17,
+        "nodes": 42,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "indices_wide",
+            "dtype": "INT64",
+            "shape": [
+              1,
+              499
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              172,
+              512
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            8
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            4
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ],
+          [
+            "Constant",
+            2
+          ]
+        ]
+      },
+      "speaker_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1466,
+        "shape_ops": 105,
+        "range_ops": 0,
+        "dynamic_dims": [
+          "T_ref"
+        ],
+        "inputs": [
+          {
+            "name": "fbank",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              "T_ref",
+              80
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "style_emb",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              192
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Conv",
+            225
+          ],
+          [
+            "Relu",
+            171
+          ],
+          [
+            "Unsqueeze",
+            158
+          ],
+          [
+            "Shape",
+            105
+          ],
+          [
+            "Gather",
+            105
+          ],
+          [
+            "Concat",
+            105
+          ],
+          [
+            "Add",
+            56
+          ],
+          [
+            "BatchNormalization",
+            56
+          ]
+        ]
+      }
+    }
+  },
+  "realtime_v1": {
+    "manifest_models": {
+      "content": {
+        "file": "content_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 328884344,
+        "expected_size": 328884344
+      },
+      "speaker": {
+        "file": "speaker_fp32.onnx",
+        "sha256_ok": true,
+        "size_bytes": 28169483,
+        "expected_size": 28169483
+      },
+      "regulator": {
+        "file": "regulator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 4646587,
+        "expected_size": 4646587
+      },
+      "regulator_prompt": {
+        "file": "regulator_prompt_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 4646628,
+        "expected_size": 4646628
+      },
+      "dit": {
+        "file": "dit_estimator_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 36787015,
+        "expected_size": 36787015
+      },
+      "vocoder": {
+        "file": "hift_vocoder_fp16.onnx",
+        "sha256_ok": true,
+        "size_bytes": 41394941,
+        "expected_size": 41394941
+      }
+    },
+    "onnx_files": {
+      "content_fp16.onnx": {
+        "opset": 17,
+        "nodes": 630,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "wav_16k",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              48000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              149,
+              1024
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            141
+          ],
+          [
+            "Reshape",
+            86
+          ],
+          [
+            "Add",
+            82
+          ],
+          [
+            "Transpose",
+            65
+          ],
+          [
+            "Mul",
+            58
+          ],
+          [
+            "Gemm",
+            37
+          ],
+          [
+            "MatMul",
+            36
+          ],
+          [
+            "LayerNormalization",
+            33
+          ]
+        ]
+      },
+      "content_fp32.onnx": {
+        "opset": 17,
+        "nodes": 489,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "wav_16k",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              48000
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              149,
+              1024
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            86
+          ],
+          [
+            "Add",
+            82
+          ],
+          [
+            "Transpose",
+            65
+          ],
+          [
+            "Mul",
+            58
+          ],
+          [
+            "Gemm",
+            37
+          ],
+          [
+            "MatMul",
+            36
+          ],
+          [
+            "LayerNormalization",
+            33
+          ],
+          [
+            "Div",
+            21
+          ]
+        ]
+      },
+      "dit_estimator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 823,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              242
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              242
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              242,
+              384
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              242
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              242
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            169
+          ],
+          [
+            "Cast",
+            104
+          ],
+          [
+            "Reshape",
+            87
+          ],
+          [
+            "Add",
+            65
+          ],
+          [
+            "MatMul",
+            63
+          ],
+          [
+            "Unsqueeze",
+            58
+          ],
+          [
+            "Transpose",
+            48
+          ],
+          [
+            "Gather",
+            36
+          ]
+        ]
+      },
+      "dit_estimator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 719,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              242
+            ]
+          },
+          {
+            "name": "prompt_x",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              242
+            ]
+          },
+          {
+            "name": "t",
+            "dtype": "FLOAT",
+            "shape": [
+              2
+            ]
+          },
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              242,
+              384
+            ]
+          },
+          {
+            "name": "style",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              192
+            ]
+          },
+          {
+            "name": "mask",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              1,
+              242
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "v_pred",
+            "dtype": "FLOAT",
+            "shape": [
+              2,
+              80,
+              242
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            169
+          ],
+          [
+            "Reshape",
+            87
+          ],
+          [
+            "Add",
+            65
+          ],
+          [
+            "MatMul",
+            63
+          ],
+          [
+            "Unsqueeze",
+            58
+          ],
+          [
+            "Transpose",
+            48
+          ],
+          [
+            "Gather",
+            36
+          ],
+          [
+            "Concat",
+            26
+          ]
+        ]
+      },
+      "hift_vocoder_fp16.onnx": {
+        "opset": 17,
+        "nodes": 596,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              70
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "mag",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              9,
+              4481
+            ]
+          },
+          {
+            "name": "phase",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              9,
+              4481
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            208
+          ],
+          [
+            "Mul",
+            103
+          ],
+          [
+            "Add",
+            81
+          ],
+          [
+            "Conv",
+            59
+          ],
+          [
+            "Sin",
+            50
+          ],
+          [
+            "Pow",
+            48
+          ],
+          [
+            "Constant",
+            11
+          ],
+          [
+            "Elu",
+            5
+          ]
+        ]
+      },
+      "hift_vocoder_fp32.onnx": {
+        "opset": 17,
+        "nodes": 389,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "mel",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              80,
+              70
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "mag",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              9,
+              4481
+            ]
+          },
+          {
+            "name": "phase",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              9,
+              4481
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Mul",
+            103
+          ],
+          [
+            "Add",
+            81
+          ],
+          [
+            "Conv",
+            59
+          ],
+          [
+            "Sin",
+            50
+          ],
+          [
+            "Pow",
+            48
+          ],
+          [
+            "Constant",
+            11
+          ],
+          [
+            "Elu",
+            5
+          ],
+          [
+            "Reshape",
+            4
+          ]
+        ]
+      },
+      "regulator_fp16.onnx": {
+        "opset": 17,
+        "nodes": 59,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              41,
+              1024
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              70,
+              384
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            14
+          ],
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ]
+        ]
+      },
+      "regulator_fp32.onnx": {
+        "opset": 17,
+        "nodes": 45,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              41,
+              1024
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              70,
+              384
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ],
+          [
+            "Constant",
+            2
+          ]
+        ]
+      },
+      "regulator_prompt_fp16.onnx": {
+        "opset": 17,
+        "nodes": 59,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              149,
+              1024
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              172,
+              384
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Cast",
+            14
+          ],
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ]
+        ]
+      },
+      "regulator_prompt_fp32.onnx": {
+        "opset": 17,
+        "nodes": 45,
+        "shape_ops": 0,
+        "range_ops": 0,
+        "dynamic_dims": [],
+        "inputs": [
+          {
+            "name": "content_feat",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              149,
+              1024
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "cond",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              172,
+              384
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Reshape",
+            10
+          ],
+          [
+            "Mul",
+            8
+          ],
+          [
+            "Conv",
+            5
+          ],
+          [
+            "InstanceNormalization",
+            4
+          ],
+          [
+            "Add",
+            4
+          ],
+          [
+            "Softplus",
+            4
+          ],
+          [
+            "Tanh",
+            4
+          ],
+          [
+            "Constant",
+            2
+          ]
+        ]
+      },
+      "speaker_fp32.onnx": {
+        "opset": 17,
+        "nodes": 1466,
+        "shape_ops": 105,
+        "range_ops": 0,
+        "dynamic_dims": [
+          "T_ref"
+        ],
+        "inputs": [
+          {
+            "name": "fbank",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              "T_ref",
+              80
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "name": "style_emb",
+            "dtype": "FLOAT",
+            "shape": [
+              1,
+              192
+            ]
+          }
+        ],
+        "top_ops": [
+          [
+            "Conv",
+            225
+          ],
+          [
+            "Relu",
+            171
+          ],
+          [
+            "Unsqueeze",
+            158
+          ],
+          [
+            "Shape",
+            105
+          ],
+          [
+            "Gather",
+            105
+          ],
+          [
+            "Concat",
+            105
+          ],
+          [
+            "Add",
+            56
+          ],
+          [
+            "BatchNormalization",
+            56
+          ]
+        ]
+      }
+    }
+  }
+}

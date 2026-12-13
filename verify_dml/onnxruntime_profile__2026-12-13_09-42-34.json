@@ -1,0 +1,7 @@
+[
+{"cat" : "Session","pid" :5100,"tid" :37860,"dur" :3780968,"ts" :44,"ph" : "X","name" :"model_loading_uri","args" : {}},
+{"cat" : "Session","pid" :5100,"tid" :37860,"dur" :757843,"ts" :4061893,"ph" : "X","name" :"session_initialization","args" : {}},
+{"cat" : "Node","pid" :5100,"tid" :37860,"dur" :1311,"ts" :4829742,"ph" : "X","name" :"DmlFusedNode_0_0_kernel_time","args" : {"parameter_size" : "0","provider" : "DmlExecutionProvider","op_name" : "DmlFusedNode_0_0","input_type_shape" : [{"float":[1,41,1024]}],"node_index" : "57","output_type_shape" : [{"float":[1,70,384]}],"activation_size" : "167936","output_size" : "107520","thread_scheduling_stats" : {"main_thread": {"thread_pool_name": "session-1-intra-op", "thread_id": "37860", "block_size": [], "core": -1, "Distribution": 0, "DistributionEnqueue": 0, "Run": 0, "Wait": 0, "WaitRevoke": 0}, "sub_threads": {"36052": {"num_run": 0, "core": -1},"13336": {"num_run": 0, "core": -1},"11240": {"num_run": 0, "core": -1},"12440": {"num_run": 0, "core": -1},"10976": {"num_run": 0, "core": -1},"22788": {"num_run": 0, "core": -1},"36620": {"num_run": 0, "core": -1},"36100": {"num_run": 0, "core": -1},"29632": {"num_run": 0, "core": -1},"6388": {"num_run": 0, "core": -1},"13144": {"num_run": 0, "core": -1}}}}},
+{"cat" : "Session","pid" :5100,"tid" :37860,"dur" :1333,"ts" :4829738,"ph" : "X","name" :"SequentialExecutor::Execute","args" : {}},
+{"cat" : "Session","pid" :5100,"tid" :37860,"dur" :3006,"ts" :4828714,"ph" : "X","name" :"model_run","args" : {}}
+]

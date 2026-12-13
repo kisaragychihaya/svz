@@ -1,0 +1,17 @@
+
+================ offline_v2 ================
+  content          content_fp16.onnx                CPU:  1298.05 ms (load 2.77s, nan=False)
+     DML[rtx4060 ]:    55.41 ms (23.42x vs CPU) | load= 3.53s | token_match=0.657315 nan=False | nodes={'DmlExecutionProvider': 2000}
+     DML[intel_arc]:   419.15 ms ( 3.10x vs CPU) | load= 2.52s | token_match=0.080160 nan=False | nodes={'DmlExecutionProvider': 2000}
+     (cpu wall 9.5s)
+  regulator        regulator_fp16.onnx              CPU:    27.53 ms (load 0.04s, nan=False)
+     DML[rtx4060 ]:    18.00 ms ( 1.53x vs CPU) | load= 0.31s | cos=0.999997 max_err=6.348e-03 nan=False | nodes={'DmlExecutionProvider': 51}
+     DML[intel_arc]:     6.05 ms ( 4.55x vs CPU) | load= 0.15s | cos=0.999967 max_err=1.855e-02 nan=False | nodes={'DmlExecutionProvider': 51}
+     (cpu wall 0.4s)
+  dit              dit_estimator_fp16.onnx          CPU:  1784.80 ms (load 1.24s, nan=False)
+     DML[rtx4060 ]:   111.23 ms (16.05x vs CPU) | load= 1.49s | cos=0.997303 max_err=1.179e+00 nan=False | nodes={'DmlExecutionProvider': 1315}
+     DML[intel_arc]:   582.13 ms ( 3.07x vs CPU) | load= 1.04s | cos=0.997402 max_err=1.164e+00 nan=False | nodes={'DmlExecutionProvider': 1315}
+     (cpu wall 19.5s)
+  vocoder          bigvgan_vocoder_fp16.onnx        CPU:      nan ms (load 1.20s, nan=False)
+     DML[rtx4060 ]:   915.99 ms ( 0.00x vs CPU) | load= 2.65s | cos=0.999505 max_err=2.902e-01 nan=False | nodes={'DmlExecutionProvider': 1778}
+     DML[intel_arc]:  4423.45 ms ( 0.00x vs CPU) | load= 1.42s | cos=0.993678 max_err=5.118e-01 nan=False | nodes={'DmlExecutionProvider': 1778}
