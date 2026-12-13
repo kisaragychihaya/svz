@@ -1,0 +1,155 @@
+name: Build & Release (DML / CUDA / OpenVINO)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Windows x64 (${{ matrix.ep }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ep: dml
+            ort_runtime: DML
+            artifact_name: svz_core-win-x64-dml
+          - ep: cuda
+            ort_runtime: CUDA
+            artifact_name: svz_core-win-x64-cuda
+          - ep: openvino
+            ort_runtime: OPENVINO
+            artifact_name: svz_core-win-x64-openvino
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch ONNX Runtime 1.24.4 import library
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $url = "https://github.com/microsoft/onnxruntime/releases/download/v1.24.4/onnxruntime-win-x64-1.24.4.zip"
+          Invoke-WebRequest -Uri $url -OutFile ort_cpu.zip
+          Expand-Archive -Path ort_cpu.zip -DestinationPath _ort_cpu -Force
+          New-Item -ItemType Directory -Force third_party/onnxruntime/lib | Out-Null
+          Copy-Item "_ort_cpu/onnxruntime-win-x64-1.24.4/lib/onnxruntime.lib" "third_party/onnxruntime/lib/" -Force
+          Remove-Item -Recurse -Force ort_cpu.zip, _ort_cpu
+
+      - name: Fetch EP runtime (${{ matrix.ep }})
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ep = "${{ matrix.ep }}"
+          if ($ep -eq "dml") {
+            python -m pip download onnxruntime-directml==1.24.4 --no-deps --only-binary=:all: -d _whl
+            $whl = (Get-ChildItem _whl\*.whl | Select-Object -First 1).FullName
+            python -m zipfile -e $whl third_party/ort_runtimes/dml
+            Remove-Item -Recurse -Force _whl
+          } elseif ($ep -eq "cuda") {
+            python -m pip download onnxruntime-gpu==1.24.4 --no-deps --only-binary=:all: -d _whl
+            $whl = (Get-ChildItem _whl\*.whl | Select-Object -First 1).FullName
+            python -m zipfile -e $whl third_party/ort_runtimes/gpu
+            Remove-Item -Recurse -Force _whl
+          } elseif ($ep -eq "openvino") {
+            python -m pip download onnxruntime-openvino==1.24.1 --no-deps --only-binary=:all: -d _whl_ep
+            $whl_ep = (Get-ChildItem _whl_ep\*.whl | Select-Object -First 1).FullName
+            python -m zipfile -e $whl_ep third_party/ort_runtimes/openvino_ep
+            python -m pip download openvino==2025.4.1 --no-deps --only-binary=:all: -d _whl_rt
+            $whl_rt = (Get-ChildItem _whl_rt\*.whl | Select-Object -First 1).FullName
+            python -m zipfile -e $whl_rt third_party/ort_runtimes/openvino_rt
+            Remove-Item -Recurse -Force _whl_ep, _whl_rt
+          } else {
+            throw "Unknown EP: $ep"
+          }
+
+      - name: Configure CMake (${{ matrix.ort_runtime }})
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $argsList = @(
+            "-S", ".",
+            "-B", "build",
+            "-G", "Visual Studio 17 2022",
+            "-A", "x64",
+            "-DSVZ_ORT_RUNTIME=${{ matrix.ort_runtime }}"
+          )
+          if ("${{ matrix.ep }}" -eq "dml") {
+            $dmlDir = (Resolve-Path "third_party/ort_runtimes/dml/onnxruntime/capi").Path.Replace('\', '/')
+            $argsList += "-DSVZ_ORT_RUNTIME_DIR=$dmlDir"
+          }
+          cmake @argsList
+
+      - name: Build Release
+        run: cmake --build build --config Release --parallel
+
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package deliverable archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force dist, dist_pkg/bin, dist_pkg/lib, dist_pkg/include | Out-Null
+          Copy-Item build/examples/Release/*.dll dist_pkg/bin/ -Force
+          Copy-Item build/examples/Release/*.exe dist_pkg/bin/ -Force
+          Copy-Item build/Release/svz_core.lib dist_pkg/lib/ -Force
+          Copy-Item include/svz_api.h dist_pkg/include/ -Force
+          Copy-Item SEED_VC_ONNX_DLL_PLAN.md dist_pkg/ -Force
+          $zipPath = "dist/${{ matrix.artifact_name }}.zip"
+          if (Get-Command 7z -ErrorAction SilentlyContinue) {
+            7z a -tzip -mx=5 $zipPath ".\dist_pkg\*"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            Compress-Archive -Path ".\dist_pkg\*" -DestinationPath $zipPath -Force
+          }
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: dist/${{ matrix.artifact_name }}.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish Release Assets
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: svz_core-win-x64-*
+          merge-multiple: true
+          path: dist
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd dist
+          sha256sum *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" \
+            dist/*.zip dist/SHA256SUMS.txt \
+            --repo "${{ github.repository }}" \
+            --clobber
